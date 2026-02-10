@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>계좌 관리 대시보드 (Mock) | TDS-inspired</title>
+    <meta name="description" content="TDS Mobile 문서 컴포넌트 컨셉을 참고해 만든 계좌 관리 대시보드 목업" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="mesh" aria-hidden="true"></div>
+
+    <header class="top" role="banner">
+      <div class="top__brand">
+        <div class="brandmark" aria-hidden="true">T</div>
+        <div class="brandtext">
+          <div class="brandtext__kicker">Accounts</div>
+          <div class="brandtext__title">계좌 관리 대시보드</div>
+        </div>
+      </div>
+
+      <div class="top__actions">
+        <div class="search">
+          <input id="q" class="search__input" type="search" placeholder="거래처, 메모, 태그 검색…" autocomplete="off" />
+          <button id="clearQ" class="iconbtn" type="button" aria-label="검색어 지우기">
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+
+        <button id="btnTransfer" class="btn btn--primary" type="button">
+          <span class="btn__dot" aria-hidden="true"></span>
+          이체 만들기
+        </button>
+
+        <button id="btnSync" class="btn btn--ghost" type="button">동기화</button>
+      </div>
+    </header>
+
+    <main class="layout" role="main">
+      <aside class="sidebar" aria-label="계좌 목록">
+        <section class="panel panel--sticky">
+          <div class="panel__head">
+            <h2 class="panel__title">계좌</h2>
+            <div class="badge" id="accountCount">0</div>
+          </div>
+
+          <div class="seg" role="tablist" aria-label="계좌 상태 필터">
+            <button class="seg__item is-on" data-status="all" role="tab" aria-selected="true" type="button">전체</button>
+            <button class="seg__item" data-status="active" role="tab" aria-selected="false" type="button">활성</button>
+            <button class="seg__item" data-status="archived" role="tab" aria-selected="false" type="button">보관</button>
+          </div>
+
+          <div class="list" id="accountList" role="list"></div>
+
+          <div class="panel__foot">
+            <div class="muted">마지막 동기화</div>
+            <div class="mono" id="lastSync">-</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">알림</h2>
+            <div class="badge badge--warn" id="alertCount">0</div>
+          </div>
+          <div id="alertList" class="stack"></div>
+        </section>
+      </aside>
+
+      <section class="content" aria-label="대시보드 본문">
+        <section class="hero">
+          <div class="hero__left">
+            <div class="kicker">오늘의 요약</div>
+            <h1 class="h1">
+              <span class="h1__strong" id="headline">순자산</span>
+              <span class="h1__value" id="netWorth">-</span>
+            </h1>
+            <p class="lead" id="subhead">-</p>
+
+            <div class="mini">
+              <div class="mini__item">
+                <div class="mini__label">이번 달 순지출</div>
+                <div class="mini__value" id="monthNet">-</div>
+              </div>
+              <div class="mini__item">
+                <div class="mini__label">예정 결제</div>
+                <div class="mini__value" id="upcomingBills">-</div>
+              </div>
+              <div class="mini__item">
+                <div class="mini__label">리스크</div>
+                <div class="mini__value" id="riskScore">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero__right">
+            <div class="statgrid">
+              <article class="card card--ink" id="cardSelected">
+                <div class="card__head">
+                  <div class="card__title">선택 계좌</div>
+                  <div class="pill" id="selectedType">-</div>
+                </div>
+                <div class="card__big" id="selectedBalance">-</div>
+                <div class="card__sub" id="selectedMeta">-</div>
+                <div class="spark" aria-hidden="true" id="balanceSpark"></div>
+              </article>
+
+              <article class="card">
+                <div class="card__head">
+                  <div class="card__title">카테고리 지출</div>
+                  <div class="pill pill--ghost" id="monthLabel">이번 달</div>
+                </div>
+                <div class="bars" id="categoryBars" aria-label="카테고리 지출 막대 그래프"></div>
+                <div class="card__sub muted">클릭해서 거래 필터에 적용</div>
+              </article>
+
+              <article class="card">
+                <div class="card__head">
+                  <div class="card__title">진행 중</div>
+                  <div class="pill pill--ghost">자동 분류</div>
+                </div>
+                <div class="progress">
+                  <div class="progress__row">
+                    <div class="muted">분류 정확도</div>
+                    <div class="mono" id="classifyPct">-</div>
+                  </div>
+                  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="bar__fill" id="classifyBar"></div>
+                  </div>
+                  <div class="progress__row">
+                    <div class="muted">미분류</div>
+                    <div class="mono" id="uncatCount">-</div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card card--outline">
+                <div class="card__head">
+                  <div class="card__title">예정 자동이체</div>
+                  <div class="pill pill--ghost" id="scheduleCount">-</div>
+                </div>
+                <div class="schedule" id="scheduleList"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--wide">
+          <div class="panel__head panel__head--split">
+            <div>
+              <h2 class="panel__title">거래</h2>
+              <div class="panel__hint" id="txHint">-</div>
+            </div>
+            <div class="filters">
+              <div class="chips" id="chipRow"></div>
+              <div class="range">
+                <select id="range" class="select" aria-label="기간">
+                  <option value="7">최근 7일</option>
+                  <option value="30" selected>최근 30일</option>
+                  <option value="90">최근 90일</option>
+                </select>
+                <button id="btnExport" class="btn btn--ghost" type="button">CSV 내보내기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tx" role="table" aria-label="거래 목록">
+            <div class="tx__head" role="rowgroup">
+              <div class="tx__row tx__row--head" role="row">
+                <div class="tx__cell" role="columnheader">거래</div>
+                <div class="tx__cell" role="columnheader">카테고리</div>
+                <div class="tx__cell" role="columnheader">상태</div>
+                <div class="tx__cell tx__cell--num" role="columnheader">금액</div>
+              </div>
+            </div>
+            <div class="tx__body" id="txList" role="rowgroup"></div>
+          </div>
+
+          <div class="empty" id="emptyState" hidden>
+            <div class="empty__icon" aria-hidden="true">◎</div>
+            <div class="empty__title">조건에 맞는 거래가 없어요</div>
+            <div class="empty__sub">필터를 지우거나 기간을 늘려보세요.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toaststack" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+    <!-- BottomSheet: Transaction detail -->
+    <section class="sheet" id="txSheet" aria-hidden="true" aria-label="거래 상세" role="dialog">
+      <div class="sheet__scrim" data-close="1" aria-hidden="true"></div>
+      <div class="sheet__panel" role="document">
+        <div class="sheet__grab" aria-hidden="true"></div>
+        <div class="sheet__head">
+          <div>
+            <div class="sheet__kicker" id="sheetKicker">거래</div>
+            <div class="sheet__title" id="sheetTitle">-</div>
+          </div>
+          <button class="iconbtn" type="button" data-close="1" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+        </div>
+
+        <div class="sheet__body">
+          <div class="kv">
+            <div class="kv__row"><div class="kv__k">금액</div><div class="kv__v mono" id="sheetAmount">-</div></div>
+            <div class="kv__row"><div class="kv__k">일시</div><div class="kv__v" id="sheetDate">-</div></div>
+            <div class="kv__row"><div class="kv__k">계좌</div><div class="kv__v" id="sheetAccount">-</div></div>
+            <div class="kv__row"><div class="kv__k">카테고리</div><div class="kv__v" id="sheetCategory">-</div></div>
+            <div class="kv__row"><div class="kv__k">메모</div><div class="kv__v" id="sheetMemo">-</div></div>
+            <div class="kv__row"><div class="kv__k">태그</div><div class="kv__v" id="sheetTags">-</div></div>
+          </div>
+
+          <div class="sheet__cta">
+            <button id="btnMarkReviewed" class="btn btn--primary" type="button">검토 완료</button>
+            <button id="btnRecat" class="btn btn--ghost" type="button">카테고리 변경</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="sheet__note muted">
+            이 화면은 목업입니다. 클릭/필터/이체/토스트 등은 데모 동작으로만 구현되어 있어요.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Transfer -->
+    <section class="modal" id="transferModal" aria-hidden="true" aria-label="이체 만들기" role="dialog">
+      <div class="modal__scrim" data-close="1" aria-hidden="true"></div>
+      <div class="modal__panel" role="document">
+        <div class="modal__head">
+          <div>
+            <div class="kicker">Transfer</div>
+            <h2 class="modal__title">이체 만들기</h2>
+          </div>
+          <button class="iconbtn" type="button" data-close="1" aria-label="닫기"><span aria-hidden="true">✕</span></button>
+        </div>
+
+        <form id="transferForm" class="form">
+          <label class="field">
+            <span class="field__label">출금 계좌</span>
+            <select id="fromAcc" class="select" required></select>
+          </label>
+          <label class="field">
+            <span class="field__label">입금 계좌</span>
+            <select id="toAcc" class="select" required></select>
+          </label>
+          <label class="field">
+            <span class="field__label">금액</span>
+            <input id="amount" class="input" type="number" min="1" step="1" placeholder="예: 150000" required />
+          </label>
+          <label class="field">
+            <span class="field__label">메모</span>
+            <input id="note" class="input" type="text" maxlength="60" placeholder="예: 2월 카드대금" />
+          </label>
+
+          <div class="form__foot">
+            <button class="btn btn--ghost" type="button" data-close="1">취소</button>
+            <button class="btn btn--primary" type="submit">이체 실행</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

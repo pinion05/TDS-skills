@@ -1,0 +1,12 @@
+.DS_Store
+
+# Node (examples)
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+
+# Editors
+.vscode/
+.idea/
